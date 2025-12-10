@@ -180,11 +180,11 @@ public class DBProject {
 				System.out.println("8. Get number of available rooms");
 				System.out.println("9. Get number of booked rooms");
 				System.out.println("10. Get hotel bookings for a week");
-				System.out.println("11. Get top k rooms with highest price for a date range");
-				System.out.println("12. Get top k highest booking price for a customer");
+				System.out.println("11. Get top number of rooms with highest price for a date range");
+				System.out.println("12. Get top number of highest booking price for a customer");
 				System.out.println("13. Get customer total cost occurred for a give date range"); 
 				System.out.println("14. List the repairs made by maintenance company");
-				System.out.println("15. Get top k maintenance companies based on repair count");
+				System.out.println("15. Get top number of maintenance companies based on repair count");
 				System.out.println("16. Get number of repairs occurred per year for a given hotel room");
 				System.out.println("17. < EXIT");
 
@@ -488,13 +488,40 @@ public class DBProject {
    }//end numberOfAvailableRooms
    
    public static void numberOfBookedRooms(DBProject esql){
-	  // Given a hotelID, get the count of rooms booked
+	  try{
+         String query = "SELECT * FROM Room R WHERE R.hotelID = ";
+         System.out.print("\tEnter hotelID: $");
+         String input = in.readLine();
+         query += input;
+
+         query += " AND R.roomNo IN (SELECT B.roomNo FROM Booking B WHERE hotelID = " + input + ");";
+
+         int rowCount = esql.executeQuery(query);
+         System.out.println ("Number of booked rooms for hotel " + input + " is "  + rowCount);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
+     // Given a hotelID, get the count of rooms booked
       // Your code goes here.
       // ...
       // ...
    }//end numberOfBookedRooms
    
    public static void listHotelRoomBookingsForAWeek(DBProject esql){
+      try{
+         System.out.print("\tEnter hotelID: $");
+         String hid = in.readLine();
+         System.out.print("\tEnter Start Date (M/D/Y): $");
+         String date = in.readLine();
+
+         String query = "SELECT B.roomNo, B.bookingDate FROM Booking B WHERE B.hotelID = " + hid + " AND B.bookingDate BETWEEN '" + date + "' AND TO_DATE('" + date + "', 'MM/DD/YYYY') + INTERVAL '7 days';";
+
+         esql.executeQuery(query);
+
+         //System.out.println ("Number of booked rooms for hotel " + input + " is "  + rowCount);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // Given a hotelID, date - list all the rooms booked for a week(including the input date) 
       // Your code goes here.
       // ...
@@ -502,6 +529,20 @@ public class DBProject {
    }//end listHotelRoomBookingsForAWeek
    
    public static void topKHighestRoomPriceForADateRange(DBProject esql){
+      try{
+         System.out.print("\tEnter K: $");
+         String k = in.readLine();
+         System.out.print("\tEnter Start of Date Range (M/D/Y): $");
+         String startDate = in.readLine();
+         System.out.print("\tEnter End of Date Range (M/D/Y): $");
+         String endDate = in.readLine();
+
+         String query = "SELECT price, hotelID, roomNo FROM Booking B WHERE B.bookingDate BETWEEN '" + startDate + "' AND '" + endDate + "' ORDER BY price DESC LIMIT " + k + ";";
+
+         esql.executeQuery(query);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // List Top K Rooms with the highest price for a given date range
       // Your code goes here.
       // ...
@@ -509,6 +550,20 @@ public class DBProject {
    }//end topKHighestRoomPriceForADateRange
    
    public static void topKHighestPriceBookingsForACustomer(DBProject esql){
+      try{
+         System.out.print("\tEnter The Top Amount of Prices: $");
+         String k = in.readLine();
+         System.out.print("\tEnter First Name: $");
+         String fname = in.readLine();
+         System.out.print("\tEnter Last Name: $");
+         String lname = in.readLine();
+
+         String query = "SELECT price FROM Booking B WHERE B.customer IN (SELECT C.customerID FROM Customer C WHERE C.fname = '" + fname + "' AND C.lname = '" + lname + "') ORDER BY price DESC LIMIT " + k + ";";
+
+         esql.executeQuery(query);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // Given a customer Name, List Top K highest booking price for a customer 
       // Your code goes here.
       // ...
@@ -516,6 +571,24 @@ public class DBProject {
    }//end topKHighestPriceBookingsForACustomer
    
    public static void totalCostForCustomer(DBProject esql){
+      try{
+         System.out.print("\tEnter hotelID: $");
+         String hid = in.readLine();
+         System.out.print("\tEnter First Name: $");
+         String fname = in.readLine();
+         System.out.print("\tEnter Last Name: $");
+         String lname = in.readLine();
+         System.out.print("\tEnter Start of Date Range (M/D/Y): $");
+         String startDate = in.readLine();
+         System.out.print("\tEnter End of Date Range (M/D/Y): $");
+         String endDate = in.readLine();
+
+         String query = "SELECT SUM(price) FROM Booking B WHERE " + hid + "= B.hotelID AND B.bookingDate BETWEEN " + startDate + " AND " + endDate + " AND B.customer IN (SELECT C.customerID FROM Customer C WHERE C.fname = " + fname + " AND C.lname = " + lname + ");";
+
+         esql.executeQuery(query);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // Given a hotelID, customer Name and date range get the total cost incurred by the customer
       // Your code goes here.
       // ...
@@ -523,6 +596,17 @@ public class DBProject {
    }//end totalCostForCustomer
    
    public static void listRepairsMade(DBProject esql){
+      try{
+         System.out.print("\tEnter Maintenance Company Name: $");
+         String companyName = in.readLine();
+
+         String query = "SELECT R.repairType, R.hotelID, R.roomNo FROM Repair R, MaintenanceCompany M WHERE R.mCompany = M.cmpID AND M.name = '" + companyName + "';";
+
+         int rowCount = esql.executeQuery(query);
+         System.out.println ("Number of repairs made by " + companyName + " is "  + rowCount);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // Given a Maintenance company name list all the repairs along with repairType, hotelID and roomNo
       // Your code goes here.
       // ...
@@ -530,6 +614,16 @@ public class DBProject {
    }//end listRepairsMade
    
    public static void topKMaintenanceCompany(DBProject esql){
+      try{
+         System.out.print("\tEnter The Top Amount of Companies: $");
+         String k = in.readLine();
+
+         String query = "SELECT M.name, Count(R) FROM Repair R JOIN MaintenanceCompany M ON R.mCompany = M.cmpID GROUP BY M.name ORDER BY COUNT(*) DESC LIMIT " + k + ";";
+
+         esql.executeQuery(query);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // List Top K Maintenance Company Names based on total repair count (descending order)
       // Your code goes here.
       // ...
@@ -537,6 +631,18 @@ public class DBProject {
    }//end topKMaintenanceCompany
    
    public static void numberOfRepairsForEachRoomPerYear(DBProject esql){
+      try{
+         System.out.print("\tEnter hotelID: $");
+         String hid = in.readLine();
+         System.out.print("\tEnter Room Number: $");
+         String roomNum = in.readLine();
+
+         String query = "SELECT COUNT(*), EXTRACT(YEAR FROM R.repairDate) FROM Repair R WHERE R.hotelID = "+ hid + " AND R.roomNo = " + roomNum + " GROUP BY EXTRACT(YEAR FROM R.repairDate);";
+
+         esql.executeQuery(query);
+      }catch(Exception e){
+         System.err.println (e.getMessage());
+      }
 	  // Given a hotelID, roomNo, get the count of repairs per year
       // Your code goes here.
       // ...

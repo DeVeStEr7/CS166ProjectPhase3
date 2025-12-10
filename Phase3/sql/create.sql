@@ -17,6 +17,19 @@ DROP TYPE IF EXISTS GenderType CASCADE;
 CREATE TYPE StaffRole AS ENUM('Receptionist','HouseCleaning','Manager'); -- enum for staffRoles
 CREATE TYPE GenderType AS ENUM('Male', 'Female', 'Other'); -- enum for gender
 
+DROP INDEX Dates;
+DROP INDEX CustomerBookings;
+DROP INDEX repairsPerMaintenance;
+DROP INDEX hotelBookings;
+
+
+CREATE INDEX Dates ON Booking (bookingDate);
+CREATE INDEX CustomerBookings ON Booking (customer);
+CREATE INDEX hotelBookings ON Booking (hotelID);
+CREATE INDEX repairsPerMaintenance ON Repair (mCompany);
+
+
+
 -- The below statements create necessary tables 
 CREATE TABLE Hotel( hotelID Numeric NOT NULL, 
                     address Text, 
@@ -152,7 +165,7 @@ ON DELETE SET DEFAULT;
 COPY Hotel(	hotelID,			 
 			address,	   
             manager)
-FROM 'hotel.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/hotel.csv'
 WITH DELIMITER ',';
 
 COPY Staff(SSN, 
@@ -161,7 +174,7 @@ COPY Staff(SSN,
 			address,
 			role,
 			employerID)
-FROM 'staff.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/staff.csv'
 WITH DELIMITER ',';	
 
 UPDATE hotel 
@@ -173,7 +186,7 @@ WHERE hotel.hotelID = Staff.employerID AND Staff.role = 'Manager';
 COPY Room(	hotelID,
 		    roomNo,
 			roomType)
-FROM 'room.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/room.csv'
 WITH DELIMITER ',';	
 
 COPY Customer(	customerID,
@@ -183,7 +196,7 @@ COPY Customer(	customerID,
 				phNo,
 				DOB,
 			    gender)
-FROM 'customer.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/customer.csv'
 WITH DELIMITER ',';	
 
 
@@ -191,7 +204,7 @@ COPY MaintenanceCompany(cmpID,
 						name,
 						address,
 						isCertified)
-FROM 'maintenanceCompany.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/maintenanceCompany.csv'
 WITH DELIMITER ',';	
 
 COPY Booking( bID,
@@ -201,7 +214,7 @@ COPY Booking( bID,
 			  bookingDate,
 			  noOfPeople,
 			  price)
-FROM 'booking.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/booking.csv'
 WITH DELIMITER ',';	
 
 COPY Repair( rID,
@@ -211,7 +224,7 @@ COPY Repair( rID,
 			 repairDate,
 			 description,
 			 repairType)
-FROM 'repair.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/repair.csv'
 WITH DELIMITER ',';	
 
 COPY Request(reqID,
@@ -219,13 +232,13 @@ COPY Request(reqID,
 			 repairID,
 			 requestDate,
 			 description)
-FROM 'request.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/request.csv'
 WITH DELIMITER ',';		
 
 COPY Assigned(asgID,
 			  staffID,
 			  hotelID,
 			  roomNo)
-FROM 'assigned.csv'
+FROM '/home/csmajs/dalex017/CS166/CS166ProjectPhase3/Phase3/data/assigned.csv'
 WITH DELIMITER ',';		
 	
