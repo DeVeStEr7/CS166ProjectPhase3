@@ -254,72 +254,237 @@ public class DBProject {
 
    
    public static void addCustomer(DBProject esql){
-	  // Given customer details add the customer in the DB 
-      // Your code goes here.
-      // ...
-      // ...
+	  try {
+      System.out.print("\tEnter first name: ");
+      String fName = in.readLine();
+      fName = fName.replace("'", "''"); 
+
+      System.out.print("\tEnter last name: ");
+      String lName = in.readLine();
+      lName = lName.replace("'", "''"); 
+
+      System.out.print("\tEnter address (can be empty): ");
+      String address = in.readLine();
+      address = address.replace("'", "''");
+
+      System.out.print("\tEnter phone number (xxxxxxxxxxx): ");
+      String phNo = in.readLine();
+
+      System.out.print("\tEnter date of birth (MM/DD/YYYY): ");
+      String dob = in.readLine();
+
+      System.out.print("\tEnter gender (Male/Female/Other): ");
+      String gender = in.readLine();
+      gender = gender.replace("'", "''");
+
+      String query =
+         "INSERT INTO Customer (customerID, fName, lName, Address, phNo, DOB, gender) " + 
+         "VALUES (" + " (SELECT MAX(customerID) + 1 FROM Customer), " + 
+         "  '" + fName + "', '" + lName + "', '" + address + "', " + phNo + ", '" + dob + "', '" + gender + "');";
+
+      esql.executeUpdate(query);
+      System.out.println("Customer successfully added.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end addCustomer
 
    public static void addRoom(DBProject esql){
-	  // Given room details add the room in the DB
-      // Your code goes here.
-      // ...
-      // ...
+	  try {
+      System.out.print("\tEnter hotel ID: ");
+      String hotelID = in.readLine();
+
+      System.out.print("\tEnter room type (Suite, Deluxe, Economy): ");
+      String roomType = in.readLine();
+
+      String query =
+         "INSERT INTO Room (hotelID, roomNo, roomType) " +
+         "VALUES (" + hotelID + ", " + " (SELECT MAX(roomNo) + 1 FROM Room WHERE hotelID = " + hotelID + "), '" + roomType + "');";
+
+      esql.executeUpdate(query);
+      System.out.println("Room successfully added.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end addRoom
 
    public static void addMaintenanceCompany(DBProject esql){
-      // Given maintenance Company details add the maintenance company in the DB
-      // ...
-      // ...
+      try {
+      System.out.print("\tEnter company name: ");
+      String name = in.readLine();
+
+      System.out.print("\tEnter company address: ");
+      String address = in.readLine();
+
+      System.out.print("\tIs the company certified? (true/false): ");
+      String isCertified = in.readLine();
+
+      String query =
+         "INSERT INTO MaintenanceCompany (cmpID, name, address, isCertified) " +
+         "VALUES (" + " (SELECT MAX(cmpID) + 1 FROM MaintenanceCompany) " + ", '" + name + "', '" + address + "', " + isCertified + ");";
+
+      esql.executeUpdate(query);
+      System.out.println("Maintenance company successfully added.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end addMaintenanceCompany
 
    public static void addRepair(DBProject esql){
-	  // Given repair details add repair in the DB
-      // Your code goes here.
-      // ...
-      // ...
+	  try {
+      System.out.print("\tEnter hotel ID: ");
+      String hotelID = in.readLine(); 
+
+      System.out.print("\tEnter room number: ");
+      String roomNo = in.readLine();  
+
+      System.out.print("\tEnter maintenance company ID: ");
+      String mCompany = in.readLine();
+
+      System.out.print("\tEnter repair date (MM/DD/YYYY): ");
+      String repairDate = in.readLine();
+
+      System.out.print("\tEnter repair description: ");
+      String description = in.readLine();
+
+      System.out.print("\tEnter repair type (Small, Medium, Large): ");
+      String repairType = in.readLine();
+
+      String query =
+         "INSERT INTO Repair (rID, hotelID, roomNo, mCompany, repairDate, description, repairType) " +
+         "VALUES (" + " (SELECT MAX(rID) + 1 FROM Repair), " + hotelID + ", " + roomNo + ", " + mCompany + ", " + "'" + repairDate + "', " + "'" + description + "', " + "'" + repairType + "'" + ");";
+
+      esql.executeUpdate(query);
+      System.out.println("Repair successfully added.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end addRepair
 
    public static void bookRoom(DBProject esql){
-	  // Given hotelID, roomNo and customer Name create a booking in the DB 
-      // Your code goes here.
-      // ...
-      // ...
+      // Given hotelID, roomNo and customer Name create a booking in the DB 
+	  try {
+      System.out.print("\tEnter hotel ID: ");
+      String hotelID = in.readLine();
+
+      System.out.print("\tEnter room number: ");
+      String roomNo = in.readLine(); 
+
+      System.out.print("\tEnter customer first name: ");
+      String fName = in.readLine();
+
+      System.out.print("\tEnter customer last name: ");
+      String lName = in.readLine();
+
+      System.out.print("\tEnter number of people: ");
+      String noOfPeople = in.readLine();
+
+      System.out.print("\tEnter booking date (MM/DD/YYYY): ");
+      String bookingDate = in.readLine();
+
+      String priceExpr =
+         "COALESCE( " +
+         " (SELECT SUM(price) / SUM(noOfPeople) " +
+         "    FROM Booking " +
+         "   WHERE hotelID = " + hotelID +
+         "     AND roomNo  = " + roomNo + "), " +
+         " 125 * " + noOfPeople +
+         ")";
+
+      String query =
+         "INSERT INTO Booking (bID, customer, hotelID, roomNo, bookingDate, noOfPeople, price) " +
+         "VALUES (" +
+         " (SELECT MAX(bID) + 1 FROM Booking), " +
+         " (SELECT customerID FROM Customer " +
+         " WHERE fName = '" + fName + "' AND lName = '" + lName + "' LIMIT 1), " +
+           hotelID + ", " +
+           roomNo  + ", '" +
+           bookingDate + "', " +
+           noOfPeople + ", " +
+           priceExpr +
+         ");";
+
+      esql.executeUpdate(query);
+      System.out.println("Booking successfully created.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end bookRoom
 
    public static void assignHouseCleaningToRoom(DBProject esql){
-	  // Given Staff SSN, HotelID, roomNo Assign the staff to the room 
-      // Your code goes here.
-      // ...
-      // ...
+      // Given Staff SSN, HotelID, roomNo Assign the staff to the room
+	  try {
+      System.out.print("\tEnter staff SSN: ");
+      String SSN = in.readLine(); 
+
+      System.out.print("\tEnter hotel ID: ");
+      String hotelID = in.readLine();  
+
+      System.out.print("\tEnter room number: ");
+      String roomNo = in.readLine();
+
+      String query =
+         "INSERT INTO Assigned (asgID, staffID, hotelID, roomNo) " +
+         "VALUES ( " +
+         " (SELECT MAX(asgID) + 1 FROM Assigned), " + " " + SSN + ", " + hotelID + ", " + roomNo + ");";
+
+      esql.executeUpdate(query);
+      System.out.println("House cleaning staff assigned to room.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end assignHouseCleaningToRoom
    
    public static void repairRequest(DBProject esql){
-	  // Given a hotelID, Staff SSN, roomNo, repairID , date create a repair request in the DB
-      // Your code goes here.
-      // ...
-      // ...
+      // Given a hotelID, Staff SSN, roomNo, repairID , date create a repair request in the DB
+      // make repair first
+      // make request
+	  try {
+      System.out.print("\tEnter hotel ID: ");
+      String hotelID = in.readLine();      // numeric
+
+      System.out.print("\tEnter Staff SSN: ");
+      String staffSSN = in.readLine();     // numeric, Staff.SSN
+
+      System.out.print("\tEnter repair ID: ");
+      String repairID = in.readLine();     // numeric, Repair.rID
+
+      System.out.print("\tEnter request date (MM-DD-YYYY): ");
+      String requestDate = in.readLine();
+
+      System.out.print("\tEnter request description: ");
+      String description = in.readLine();
+      description = description.replace("'", "''");  // escape quotes
+
+      String managerExpr =
+         "(SELECT h.manager " + "   FROM Hotel h, Staff s " + " WHERE h.hotelID = " + hotelID + " AND s.SSN = " + staffSSN + " AND s.employerID = h.hotelID)";
+
+      String query =
+         "INSERT INTO Request (reqID, managerID, repairID, requestDate, description) " +
+         "VALUES (" +
+         "  (SELECT MAX(reqID) + 1 FROM Request), " + managerExpr + ", " + repairID + ", '" + requestDate + "', '" + description + "'" + ");";
+
+      esql.executeUpdate(query);
+      System.out.println("Repair request successfully created.");
+   } catch (Exception e) {
+      System.err.println(e.getMessage());
+   }
    }//end repairRequest
    
    public static void numberOfAvailableRooms(DBProject esql){
 	  // Given a hotelID, get the count of rooms available 
-      // Your code goes here.
-      // ...
-      // ...
-      try{
-         String query = "SELECT * FROM Room WHERE hotelID = ";
-         System.out.print("\tEnter hotelID: ");
-         String input = in.readLine();
-         query += input;
-         query += " AND R.roomNo NOT IN (SELECT B.roomNo FROM Booking B WHERE hotelID = " + input + ");";
-         
-         int rowCount = esql.executeQuery(query);
+      try {
+      System.out.print("\tEnter hotelID: $");
+      String input = in.readLine();
 
-         System.out.println ("Number of available rooms for hotel " + input + " is "  + rowCount);
-      }catch(Exception e){
-         System.err.println (e.getMessage());
-      }
+      String query = "SELECT count(*) FROM Room WHERE hotelID = " + input;
 
+      System.out.println("Number of rooms for hotel " + input + " is:");
+      esql.executeQuery(query);   // This prints the header + the count(*)
+
+   } catch(Exception e){
+      System.err.println(e.getMessage());
+   }
    }//end numberOfAvailableRooms
    
    public static void numberOfBookedRooms(DBProject esql){
